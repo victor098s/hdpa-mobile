@@ -14,10 +14,12 @@ export default function UspScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.main}>
+          {/* Identifica a seção institucional apresentada nesta tela. */}
           <View style={styles.headingSection}>
             <Text style={styles.headingTitle}>Escolas universitárias</Text>
           </View>
 
+          {/* Logotipo da instituição descrita abaixo. */}
           <View style={styles.imageContainer}>
             <Image
               source={require('../../assets/usp.png')}
@@ -26,6 +28,7 @@ export default function UspScreen() {
             />
           </View>
 
+          {/* Apresentação da história, relevância e formas de ingresso na USP. */}
           <View style={styles.textContent}>
             <Text style={styles.paragraph}>
               A Universidade de São Paulo (USP) é amplamente reconhecida como uma das maiores e mais importantes instituições de ensino superior do Brasil e
@@ -81,6 +84,7 @@ export default function UspScreen() {
           </View>
         </View>
 
+        {/* Faixa visual que encerra o conteúdo rolável da página. */}
         <View style={styles.footer} />
       </ScrollView>
     </View>
