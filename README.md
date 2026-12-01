@@ -21,17 +21,6 @@ O app inclui telas para ENEM, USP, Unicamp, Unesp, PUC-Campinas, banco de quest�
 
 ### API
 
-No diretório `backend`, crie um arquivo `.env` com as credenciais do PostgreSQL e a chave JWT:
-
-```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=nome_do_banco
-DB_USER=usuario
-DB_PASSWORD=senha
-CHAVE_JWT=uma_chave_secreta
-```
-
 Instale as dependências e inicie a API:
 
 ```bash
