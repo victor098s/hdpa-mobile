@@ -5,7 +5,7 @@ const RESPOSTAS_KEY = "respostas";
 
 let cachedToken = null;
 
-// Função pura para decodificar base64 sem depender de APIs exclusivas do navegador
+// Decodifica o payload do JWT também em ambientes nativos sem `atob`.
 function decodeBase64(str) {
   let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
   while (base64.length % 4) {
@@ -37,7 +37,7 @@ function decodeBase64(str) {
   return output;
 }
 
-// Inicializa o token do cache em memória
+// Inicializa o cache em memória com o token persistido.
 export async function initToken() {
   try {
     cachedToken = await AsyncStorage.getItem(TOKEN_KEY);
@@ -48,12 +48,12 @@ export async function initToken() {
   }
 }
 
-// Retorna o token síncrono da memória ou busca do AsyncStorage
+// Retorna imediatamente o token já carregado no cache.
 export function getToken() {
   return cachedToken;
 }
 
-// Busca o token de forma assíncrona garantindo leitura persistente
+// Lê o token persistido e atualiza o cache para acessos síncronos posteriores.
 export async function getTokenAsync() {
   try {
     const token = await AsyncStorage.getItem(TOKEN_KEY);
@@ -64,7 +64,7 @@ export async function getTokenAsync() {
   }
 }
 
-// Salva o JWT no AsyncStorage e atualiza a memória
+// Mantém o cache e o armazenamento persistente sincronizados com o novo token.
 export async function setToken(token) {
   cachedToken = token;
   try {
@@ -78,7 +78,7 @@ export async function setToken(token) {
   }
 }
 
-// Remove o token da aplicação
+// Apaga o token tanto do cache em memória quanto do armazenamento persistente.
 export async function removeToken() {
   cachedToken = null;
   try {
@@ -88,7 +88,7 @@ export async function removeToken() {
   }
 }
 
-// Valida a estrutura do JWT e compara o campo exp com a data atual
+// Verifica o formato e a validade temporal do JWT pelo campo `exp`.
 export function isTokenExpired(token) {
   if (!token) return true;
 
@@ -107,7 +107,7 @@ export function isTokenExpired(token) {
   }
 }
 
-// Wrapper do fetch que injeta o Authorization automaticamente quando há token salvo
+// Lê as respostas salvas localmente; retorna uma lista vazia se não houver dados válidos.
 export async function getRespostas() {
   try {
     const stored = await AsyncStorage.getItem(RESPOSTAS_KEY);
@@ -117,6 +117,7 @@ export async function getRespostas() {
   }
 }
 
+// Substitui a resposta anterior da questão e registra o instante da nova tentativa.
 export async function salvarResposta({ questaoId, letra, acertou }) {
   const respostas = await getRespostas();
   const atualizadas = respostas.filter((item) => item.questaoId !== questaoId);
@@ -125,6 +126,7 @@ export async function salvarResposta({ questaoId, letra, acertou }) {
   return atualizadas;
 }
 
+// Remove a sessão e o histórico de respostas do armazenamento local.
 export async function clearStorage() {
   cachedToken = null;
   try {

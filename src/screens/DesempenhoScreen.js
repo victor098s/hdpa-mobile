@@ -12,10 +12,9 @@ import Svg, { Circle, Path } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
 import { useIsFocused } from "@react-navigation/native";
 
-// Use aqui o Header da versão React Native do seu aplicativo.
-// Ele não pode ser o mesmo componente HTML usado na versão web.
 import Header from "../components/Header";
 
+// Paleta local dos gráficos e cartões desta tela.
 const COLORS = {
   page: "#f6f6f6",
   topBar: "#ececec",
@@ -30,6 +29,7 @@ const COLORS = {
   muted: "#b3b3b3",
 };
 
+// Desenha a taxa de acertos em um anel e limita o valor ao intervalo de 0 a 100%.
 function DonutChart({ percentage, size = 95, strokeWidth = 11 }) {
   const radius = (size - strokeWidth) / 2;
   const progress = Math.max(0, Math.min(100, Number(percentage) || 0));
@@ -83,6 +83,7 @@ function DonutChart({ percentage, size = 95, strokeWidth = 11 }) {
   );
 }
 
+// Representa a proporção de erros como uma fatia; o restante do círculo indica acertos.
 function PieChart({ errors, size = 96 }) {
   const errorPercentage = Math.max(0, Math.min(100, Number(errors) || 0));
   const angle = (errorPercentage / 100) * 360;
@@ -116,6 +117,7 @@ function PieChart({ errors, size = 96 }) {
   );
 }
 
+// Apresenta uma métrica resumida dentro do cartão de desempenho.
 function InfoBox({ value, label }) {
   return (
     <View style={styles.infoBox}>
@@ -125,6 +127,7 @@ function InfoBox({ value, label }) {
   );
 }
 
+// Exibe um mês e a barra que representa seu progresso.
 function EvolutionRow({ month, width }) {
   return (
     <View style={styles.evolutionRow}>
@@ -137,7 +140,9 @@ function EvolutionRow({ month, width }) {
 }
 
 export default function Desempenho() {
+  // Recarrega o histórico ao retornar para esta tela.
   const isFocused = useIsFocused();
+  // Resumo derivado das respostas persistidas no dispositivo.
   const [dados, setDados] = useState({
     total: 0,
     acertos: 0,
@@ -149,6 +154,7 @@ export default function Desempenho() {
   const isNarrow = screenWidth < 600;
   const cardWidth = isNarrow ? Math.min(screenWidth - 64, 260) : 240;
 
+  // Calcula os indicadores a partir do histórico salvo localmente.
   useEffect(() => {
     async function carregarDesempenho() {
       try {
@@ -195,7 +201,7 @@ export default function Desempenho() {
             <View style={styles.divider} />
 
             <View style={styles.cards}>
-              {/* CARD 1 — TAXA DE ACERTOS */}
+              {/* Percentual de acertos e totais de questões respondidas. */}
               <View style={[styles.card, { width: cardWidth }]}>
                 <Text style={styles.cardTitle}>TAXA DE ACERTOS</Text>
 
@@ -209,7 +215,7 @@ export default function Desempenho() {
                 </View>
               </View>
 
-              {/* CARD 2 — GRÁFICO DE EVOLUÇÃO */}
+              {/* Valores ilustrativos de evolução mensal exibidos no gráfico. */}
               <View style={[styles.card, { width: cardWidth }]}>
                 <Text style={styles.cardTitle}>GRÁFICO DE EVOLUÇÃO</Text>
 
@@ -221,7 +227,7 @@ export default function Desempenho() {
                 </View>
               </View>
 
-              {/* CARD 3 — RESULTADO */}
+              {/* Distribuição entre acertos e erros no histórico. */}
               <View style={[styles.card, { width: cardWidth }]}>
                 <Text style={styles.cardTitle}>RESULTADO</Text>
 

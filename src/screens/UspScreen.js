@@ -5,10 +5,12 @@ import Menu from '../components/Menu';
 
 export default function UspScreen() {
   return (
+    // Estrutura da página institucional com cabeçalho, navegação e conteúdo rolável.
     <View style={styles.container}>
       <Header />
       <Menu />
 
+      {/* Permite consultar o texto completo em telas menores. */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -91,6 +93,7 @@ export default function UspScreen() {
   );
 }
 
+// Estilos compartilhados pelo conteúdo, pela imagem institucional e pelo rodapé.
 const styles = StyleSheet.create({
   container: {
     flex: 1,

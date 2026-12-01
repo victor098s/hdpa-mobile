@@ -2,7 +2,7 @@ import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
 export default function LogoUnesp({ width = 140, height = 50, style }) {
-  // viewBox do arquivo original: 0 0 3000 1000
+  // Mantém a proporção do desenho vetorial original ao adaptar largura e altura.
   return (
     <Svg
       width={width}
