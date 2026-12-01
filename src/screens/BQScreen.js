@@ -28,18 +28,18 @@ import { COLORS } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 
 export default function BQScreen() {
-  // Obtém a ação de logout para encerrar sessões que falham na autorização.
+  // Encerra a sessão quando a API informa que o token não é mais válido.
   const { logout } = useAuth();
 
-  // Dados da API e estados gerais usados por toda a tela.
+  // Estado compartilhado por todas as etapas da tela.
   const [dados, setDados] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
-  const [tela, setTela] = useState('filtros'); // 'filtros' | 'questoes'
+  const [tela, setTela] = useState('filtros');
   const [indiceAtual, setIndiceAtual] = useState(0);
   const [respostas, setRespostas] = useState({});
 
-  // Filtros ativos
+  // Valores selecionados nos filtros da tela.
   const [filtros, setFiltros] = useState({
     tema: '',
     banca: 'Todos',
@@ -49,7 +49,7 @@ export default function BQScreen() {
     assunto3: '',
   });
 
-  // Modal para seleção de Tema e Assuntos em mobile
+  // Controla o seletor em tela inteira usado em celulares.
   const [modalSeletor, setModalSeletor] = useState({
     visivel: false,
     campo: null,
@@ -57,7 +57,7 @@ export default function BQScreen() {
     opcoes: [],
   });
 
-  // Ao montar a tela, busca o banco de questões e valida o token do usuário.
+  // Busca as questões na montagem da tela e trata sessões expiradas.
   useEffect(() => {
     async function carregar() {
       try {
@@ -88,7 +88,7 @@ export default function BQScreen() {
     carregar();
   }, []);
 
-  // Extrai opções únicas para preencher disciplinas, bancas e níveis de relevância.
+  // Deriva os valores disponíveis para os seletores a partir da resposta da API.
   const temas = useMemo(() => opcoesUnicas(dados, 'nome_do_tema'), [dados]);
   const bancas = useMemo(
     () => ['Todos', ...opcoesUnicas(dados, 'nome_do_vestibular')],
@@ -107,7 +107,7 @@ export default function BQScreen() {
     return opcoesUnicas(dadosFiltrados, 'nome_topico');
   }, [dados, filtros.tema]);
 
-  // Combina todos os filtros ativos e agrupa as respostas no formato usado pela tela.
+  // Aplica os filtros e transforma as linhas da API em questões completas.
   const questoesFiltradas = useMemo(() => {
     const assuntoSelecionado = [
       filtros.assunto1,
@@ -135,12 +135,12 @@ export default function BQScreen() {
   const questaoAtual = questoesFiltradas[indiceAtual];
   const respostaAtual = questaoAtual ? respostas[questaoAtual.id] : null;
 
-  // Atualiza um campo específico sem sobrescrever os demais filtros.
+  // Atualiza apenas o campo informado, preservando os demais filtros.
   function atualizarFiltro(campo, valor) {
     setFiltros((prev) => ({ ...prev, [campo]: valor }));
   }
 
-  // Configura e abre o modal usado pelos seletores de tema e assunto.
+  // Preenche o modelo do modal antes de apresentá-lo.
   function abrirSeletor(campo, titulo, opcoes) {
     setModalSeletor({
       visivel: true,
@@ -150,7 +150,7 @@ export default function BQScreen() {
     });
   }
 
-  // Aplica a escolha feita no modal ou limpa o filtro selecionado.
+  // Salva a opção escolhida no modal ou limpa o campo correspondente.
   function selecionarOpcao(valor) {
     if (modalSeletor.campo) {
       atualizarFiltro(modalSeletor.campo, valor);
@@ -158,20 +158,20 @@ export default function BQScreen() {
     setModalSeletor({ visivel: false, campo: null, titulo: '', opcoes: [] });
   }
 
-  // Reinicia a posição e as respostas antes de abrir a tela de resolução.
+  // Começa uma nova resolução pelo primeiro item e sem respostas anteriores.
   function filtrarQuestoes() {
     setIndiceAtual(0);
     setRespostas({});
     setTela('questoes');
   }
 
-  // Guarda a alternativa selecionada e registra o resultado no armazenamento da aplicação.
+  // Atualiza o estado visual e persiste o resultado da alternativa escolhida.
   async function responder(questaoId, letra, alternativaCorreta) {
     setRespostas((prev) => ({ ...prev, [questaoId]: letra }));
     await salvarResposta({ questaoId, letra, acertou: alternativaCorreta });
   }
 
-  // Navega pelas questões dentro dos limites da lista filtrada.
+  // Avança ou volta sem ultrapassar os limites da lista filtrada.
   function proximaQuestao() {
     setIndiceAtual((atual) =>
       Math.min(atual + 1, questoesFiltradas.length - 1)
@@ -183,19 +183,15 @@ export default function BQScreen() {
   }
 
   return (
-    // Estrutura principal da tela, incluindo cabeçalho e conteúdo rolável.
     <View style={styles.container}>
       <Header />
 
-      {/* Permite alternar entre configuração dos filtros e resolução das questões. */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
         {tela === 'filtros' ? (
-          /* ========================================================= */
-          /* TELA 1: FILTROS DE QUESTÕES                              */
-          /* ========================================================= */
+          // Tela de configuração dos filtros.
           <View style={styles.content}>
             <View style={styles.heading}>
               <Text style={styles.headingTitle}>Banco de Questões</Text>
@@ -207,7 +203,7 @@ export default function BQScreen() {
             </View>
 
             <View style={styles.filterPanel}>
-              {/* Filtro de Temas/Disciplina */}
+              {/* Seleção da disciplina; habilita os assuntos correspondentes. */}
               <View style={styles.fieldSection}>
                 <Text style={styles.fieldLabel}>TEMAS</Text>
                 <Text style={styles.fieldHint}>
@@ -229,7 +225,7 @@ export default function BQScreen() {
                 </Pressable>
               </View>
 
-              {/* Filtro de Banca */}
+              {/* Seletor exclusivo da banca organizadora. */}
               <View style={styles.fieldSection}>
                 <Text style={styles.fieldLabel}>BANCA</Text>
                 <View style={styles.radioGrid}>
@@ -266,7 +262,7 @@ export default function BQScreen() {
                 </View>
               </View>
 
-              {/* Filtro de Relevância */}
+              {/* Seletor exclusivo do nível de relevância. */}
               <View style={styles.fieldSection}>
                 <Text style={styles.fieldLabel}>RELEVÂNCIA DA QUESTÃO</Text>
                 <View style={styles.radioGrid}>
@@ -303,7 +299,7 @@ export default function BQScreen() {
                 </View>
               </View>
 
-              {/* Assuntos */}
+              {/* Até três assuntos podem ser combinados na busca. */}
               <View style={styles.fieldSection}>
                 <Text style={styles.fieldLabel}>ASSUNTOS</Text>
                 <Text style={styles.fieldHint}>
@@ -350,10 +346,10 @@ export default function BQScreen() {
               </View>
             </View>
 
-            {/* Mensagem exibida quando a carga inicial ou aplicação dos filtros falha. */}
+            {/* Apresenta falhas de carregamento ou requisições da API. */}
             {erro ? <Text style={styles.errorMessage}>{erro}</Text> : null}
 
-            {/* Botão Filtrar Questões */}
+            {/* Desabilitado enquanto os dados carregam ou não há resultados. */}
             <Pressable
               style={({ pressed }) => [
                 styles.primaryButton,
@@ -377,15 +373,13 @@ export default function BQScreen() {
             </Pressable>
           </View>
         ) : (
-          /* ========================================================= */
-          /* TELA 2: RESOLUÇÃO DE QUESTÕES E GABARITO                  */
-          /* ========================================================= */
+          // Tela de resolução e acompanhamento do gabarito.
           <View style={styles.content}>
             <View style={styles.heading}>
               <Text style={styles.headingTitle}>Questões</Text>
             </View>
 
-            {/* Gabarito de Questões */}
+            {/* Navegação rápida entre questões e seus resultados. */}
             <View style={styles.answerKeySection}>
               <Text style={styles.answerKeyTitle}>Gabarito de Questões</Text>
               <ScrollView
@@ -439,7 +433,7 @@ export default function BQScreen() {
               </View>
             ) : (
               <>
-                {/* Navegação Entre Questões */}
+                {/* Controles de navegação sequencial. */}
                 <View style={styles.questionNav}>
                   <Pressable
                     style={[
@@ -471,9 +465,9 @@ export default function BQScreen() {
                   </Pressable>
                 </View>
 
-                {/* Card da Questão */}
+                {/* Conteúdo completo da questão atual. */}
                 <View style={styles.questionCard}>
-                  {/* Metadados */}
+                  {/* Informações classificatórias da questão. */}
                   <View style={styles.metaRow}>
                     {questaoAtual.vestibular ? (
                       <View style={styles.metaTag}>
@@ -503,7 +497,7 @@ export default function BQScreen() {
                     ) : null}
                   </View>
 
-                  {/* Texto de Apoio */}
+                  {/* Exibe o texto-base somente quando houver conteúdo de apoio. */}
                   {questaoAtual.textoApoio && (
                     <View style={styles.supportBox}>
                       <Text style={styles.supportText}>
@@ -512,12 +506,12 @@ export default function BQScreen() {
                     </View>
                   )}
 
-                  {/* Enunciado */}
+                  {/* Pergunta principal apresentada ao participante. */}
                   <Text style={styles.enunciadoText}>
                     {questaoAtual.enunciado}
                   </Text>
 
-                  {/* Alternativas */}
+                  {/* Estado visual indica acerto ou erro após a seleção. */}
                   <View style={styles.alternativesList}>
                     {questaoAtual.alternativas.map((alt) => {
                       const selecionada = respostaAtual === alt.letra;
@@ -557,7 +551,7 @@ export default function BQScreen() {
                     })}
                   </View>
 
-                  {/* Feedback / Comentário do Especialista */}
+                  {/* Explicação exibida após o participante responder. */}
                   {respostaAtual && questaoAtual.comentario ? (
                     <View style={styles.feedbackBox}>
                       <Text style={styles.feedbackTitle}>Comentário do Especialista</Text>
@@ -568,7 +562,7 @@ export default function BQScreen() {
                   ) : null}
                 </View>
 
-                {/* Botões de Ação Final */}
+                {/* Ações secundárias para sair dos filtros ou continuar. */}
                 <View style={styles.actionsRow}>
                   <Pressable
                     style={styles.actionButtonSecondary}
@@ -603,7 +597,7 @@ export default function BQScreen() {
         <View style={styles.footer} />
       </ScrollView>
 
-      {/* Modal Genérico para Seleção de Itens */}
+      {/* Seletor reutilizável para temas e assuntos. */}
       <Modal
         visible={modalSeletor.visivel}
         transparent
