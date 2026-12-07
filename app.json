@@ -26,6 +26,12 @@
         "projectId": "0cf5facd-a3c0-41b5-af0e-81cb577bde91"
       }
     },
-    "owner": "victor098s"
+    "owner": "victor098s",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/0cf5facd-a3c0-41b5-af0e-81cb577bde91"
+    }
   }
 }
