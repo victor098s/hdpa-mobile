@@ -192,7 +192,7 @@ export default function Header() {
             ]}
           >
             <Image
-              source={require("../../assets/logo.png")}
+              source={require("../../assets/LOGO2.png")}
               style={styles.logoImage}
               resizeMode="contain"
             />
@@ -460,10 +460,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   logoButton: {
+    width: 100,
+    height: 60,
     justifyContent: "center",
   },
   logoImage: {
-    width: 140,
+    width: 100,
+    height: 60,
   },
   rightActions: {
     flexDirection: "row",

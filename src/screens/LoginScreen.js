@@ -55,7 +55,7 @@ export default function LoginScreen() {
         {/* Logotipo */}
         <View style={styles.logoContainer}>
           <Image
-            source={require('../../assets/logo.png')}
+            source={require('../../assets/LOGO2.png')}
             style={styles.logo}
             resizeMode="contain"
           />
@@ -148,8 +148,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   logo: {
-    width: 220,
-    height: 70,
+    width: 150,
   },
   title: {
     fontSize: 26,
