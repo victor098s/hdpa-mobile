@@ -18,7 +18,8 @@ export default function Menu() {
   const route = useRoute();
 
   return (
-    {/* Container externo que aplica o fundo cinza e a borda inferior do menu. */}
+    <>
+      {/* Container externo que aplica o fundo cinza e a borda inferior do menu. */}
     <View style={styles.container}>
       {/* Área horizontal rolável que mantém todos os itens lado a lado. */}
       <ScrollView
@@ -49,6 +50,7 @@ export default function Menu() {
         })}
       </ScrollView>
     </View>
+    </>
   );
 }
 

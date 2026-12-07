@@ -79,15 +79,11 @@ export default function Header() {
     try {
       const asset = Asset.fromModule(MANUAL_PDF);
 
-      // Na web, abre o arquivo em uma nova aba ou reutiliza a navegação atual.
+      // Na web, abre diretamente o PDF para evitar deixar uma aba about:blank aberta.
       if (Platform.OS === 'web') {
         const pdfUrl = new URL(asset.uri, window.location.href).toString();
-        const pdfTab = window.open('about:blank', '_blank');
-        if (pdfTab) {
-          pdfTab.location.replace(pdfUrl);
-        } else {
-          window.location.assign(pdfUrl);
-        }
+        const pdfTab = window.open(pdfUrl, '_blank');
+        if (!pdfTab) window.location.assign(pdfUrl);
         setModalManual(false);
         return;
       }
@@ -100,7 +96,10 @@ export default function Header() {
 
       const arquivo = new File(asset.localUri);
       try {
-        await arquivo.preview({ title: 'Manual do Usuário' });
+        if (!(await arquivo.canPreview({ mimeType: 'application/pdf' }))) {
+          throw new Error('Não há um visualizador de PDF disponível.');
+        }
+        await arquivo.preview({ title: 'Manual do Usuário', mimeType: 'application/pdf' });
       } catch (erroPreview) {
         // Quando não há prévia disponível, oferece o PDF pelo compartilhamento do sistema.
         if (!(await Sharing.isAvailableAsync())) {
@@ -128,15 +127,11 @@ export default function Header() {
     try {
       const asset = Asset.fromModule(SIMULADOS_PDF);
 
-      // Na web, direciona o usuário para o PDF em uma nova aba ou na aba atual.
+      // Na web, abre diretamente o PDF para evitar deixar uma aba about:blank aberta.
       if (Platform.OS === 'web') {
         const pdfUrl = new URL(asset.uri, window.location.href).toString();
-        const pdfTab = window.open('about:blank', '_blank');
-        if (pdfTab) {
-          pdfTab.location.replace(pdfUrl);
-        } else {
-          window.location.assign(pdfUrl);
-        }
+        const pdfTab = window.open(pdfUrl, '_blank');
+        if (!pdfTab) window.location.assign(pdfUrl);
         setModalSimulados(false);
         return;
       }
